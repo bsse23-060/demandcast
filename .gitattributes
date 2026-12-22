@@ -1,0 +1,6 @@
+* text=auto eol=lf
+data/day.csv -text whitespace=cr-at-eol
+*.png binary
+
+# Keep original UCI attribution file byte-for-byte.
+data/source-readme.txt -text

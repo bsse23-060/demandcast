@@ -1,0 +1,39 @@
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import os
+ROOT=Path(__file__).resolve().parents[1]
+server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=ROOT))
+Thread(target=server.serve_forever,daemon=True).start()
+try:
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+        page=browser.new_page(viewport={"width":1440,"height":1100},accept_downloads=True)
+        errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.wait_for_function("document.getElementById('headline').textContent === '825'")
+        assert page.locator("#scores tr").count()==4
+        page.select_option("#month","2012-10")
+        assert page.locator("#day").get_attribute("max")=="30"
+        page.locator("#day").evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input'))}")
+        assert page.locator("#date").text_content()=="2012-10-01"
+        page.uncheck("#showband")
+        assert page.locator("#chart polygon").count()==0
+        page.check("#showband")
+        with page.expect_download() as info:page.click("#download")
+        assert info.value.suggested_filename=="demandcast-2012-10.csv"
+        lines=Path(info.value.path()).read_text().splitlines()
+        assert len(lines)==32 and lines[1].startswith('2012-10-01,')
+        page.select_option("#month","all")
+        page.screenshot(path=str(ROOT/"docs/dashboard.png"),full_page=True)
+        mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+        mobile.goto(f"http://127.0.0.1:{server.server_port}/")
+        mobile.wait_for_function("document.getElementById('headline').textContent === '825'")
+        assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        mobile.screenshot(path=str(ROOT/"docs/mobile.png"),full_page=True)
+        assert not errors,errors
+        browser.close()
+finally:server.shutdown()
+print("Desktop/mobile, date inspection, baseline/envelope chart and CSV export verified.")

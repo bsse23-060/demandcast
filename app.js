@@ -1,5 +1,5 @@
 const $=x=>document.getElementById(x),fmt=x=>Math.round(x).toLocaleString('en-US'),svg=$('chart'),ns='http://www.w3.org/2000/svg';
-let data,rows,index,chartScale;const make=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el};
+let data,auditData,rows,index,chartScale;const make=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el};
 const td=(row,values,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;for(let v of values){const cell=document.createElement('td');cell.textContent=v;tr.append(cell)}row.append(tr)};
 function draw(){svg.replaceChildren();const left=66,right=880,top=18,bottom=357;
  const max=Math.ceil(Math.max(...rows.map(r=>Math.max(r.actual,r.high,r.yesterday)))/2000)*2000;
@@ -18,4 +18,26 @@ function start(){const s=data.scores,model=s.at(-1),base=s[0];$('headline').text
 }
 $('month').addEventListener('change',filter);$('day').addEventListener('input',e=>inspect(Number(e.target.value)));$('showband').addEventListener('change',draw);$('showbaseline').addEventListener('change',draw);svg.addEventListener('pointerdown',e=>{const bounds=svg.getBoundingClientRect(),pos=(e.clientX-bounds.left)/bounds.width*900;inspect(Math.round((pos-chartScale.left)/(chartScale.right-chartScale.left)*(rows.length-1)))});
 $('download').addEventListener('click',()=>{const keys=['date','actual','prediction','yesterday','lastweek','average','low','high'];const csv=[keys.join(','),...rows.map(r=>keys.map(k=>r[k]).join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='demandcast-'+$('month').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderAudit(){
+ const selected=auditData.comparisons[$('audit-baseline').value],overall=selected.overall;
+ $('audit-delta').textContent=signed(overall.delta_mae);
+ $('audit-months').replaceChildren();
+ for(const m of selected.monthly){
+   const tr=document.createElement('tr'),cell=document.createElement('td'),button=document.createElement('button');
+   button.type='button';button.textContent=m.month;button.className='month-link';button.addEventListener('click',()=>{$('month').value=m.month;filter();$('forecast').scrollIntoView({behavior:'smooth'});$('month').focus({preventScroll:true})});
+   cell.append(button);tr.append(cell);
+   for(const [value,cls] of [[fmt(m.model_mae),''],[fmt(m.baseline_mae),''],[signed(m.delta_mae),m.delta_mae>=0?'gain':'loss'],[(m.coverage*100).toFixed(1)+'%','']]){
+     const el=document.createElement('td');el.textContent=value;el.className=cls;tr.append(el)
+   }
+   $('audit-months').append(tr)
+ }
+ $('audit-intervals').replaceChildren();
+ for(const b of selected.intervals){const p=document.createElement('p');p.textContent=b.block_days+'-day blocks: '+signed(b.lower)+' to '+signed(b.upper);$('audit-intervals').append(p)}
+ const crosses=selected.intervals.some(b=>b.lower<=0&&b.upper>=0);
+ $('audit-note').textContent=crosses?'At least one interval spans zero: the apparent advantage is uncertain.':'Neither interval spans zero, but this does not establish generalization or statistical significance.';
+}
+$('audit-baseline').addEventListener('change',()=>{if(auditData)renderAudit()});
 try{const r=await fetch('./data/results.json');if(!r.ok)throw Error('Results not available');data=await r.json();start()}catch(e){$('chartnote').textContent='Could not load forecast data. Run a local HTTP server in the project directory. '+e.message;}
+
+try{const r=await fetch('./data/audit.json');if(!r.ok)throw Error('Missing audit');auditData=await r.json();renderAudit()}catch(e){$('audit-note').textContent='Audit unavailable. Generate with python src/audit.py.';$('audit-baseline').disabled=true;}

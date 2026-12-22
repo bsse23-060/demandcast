@@ -15,6 +15,14 @@ try:
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.wait_for_function("document.getElementById('headline').textContent === '825'")
         assert page.locator("#scores tr").count()==4
+        page.wait_for_function("document.querySelectorAll('#audit-months tr').length===6")
+        assert page.locator("#audit-delta").text_content()=="+15.15"
+        assert "spans zero" in page.locator("#audit-note").text_content()
+        page.select_option("#audit-baseline","lastweek")
+        assert page.locator("#audit-delta").text_content()=="+304.86"
+        page.get_by_role("button", name="2012-10", exact=True).click()
+        assert page.locator("#month").input_value()=="2012-10"
+        page.select_option("#audit-baseline","yesterday")
         page.select_option("#month","2012-10")
         assert page.locator("#day").get_attribute("max")=="30"
         page.locator("#day").evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input'))}")
@@ -31,9 +39,13 @@ try:
         mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile.goto(f"http://127.0.0.1:{server.server_port}/")
         mobile.wait_for_function("document.getElementById('headline').textContent === '825'")
+        mobile.wait_for_function("document.querySelectorAll('#audit-months tr').length===6")
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        mobile.select_option("#audit-baseline","average")
+        assert mobile.locator("#audit-delta").text_content()=="+46.63"
+        mobile.select_option("#audit-baseline","yesterday")
         mobile.screenshot(path=str(ROOT/"docs/mobile.png"),full_page=True)
         assert not errors,errors
         browser.close()
 finally:server.shutdown()
-print("Desktop/mobile, date inspection, baseline/envelope chart and CSV export verified.")
+print("Desktop/mobile, date inspection, paired audit, baseline/envelope chart and CSV export verified.")

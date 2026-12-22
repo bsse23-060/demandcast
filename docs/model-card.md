@@ -24,6 +24,10 @@ MAE = mean absolute residual; RMSE = square root of mean squared residual; WAPE 
 
 The 90th percentile (higher order statistic) of validation absolute residuals from the selected configuration trained on training only yields a symmetric envelope around each prediction. After refit this radius is unchanged. Lower bound is non-negative. Selecting the model and estimating the radius on the same validation period plus time dependence and drift limit inferential interpretation; the envelope is descriptive, not conformal or calibrated. Test coverage is measured and may differ from 90%.
 
+## Paired error audit
+
+The immutable test results also undergo a descriptive paired error audit. Delta is baseline MAE minus model MAE, with positive values favoring the model. The monthly audit exposes error, bias, strictly lower absolute-error win rate, and empirical envelope coverage. Paired circular moving-block bootstrap resamples contiguous daily loss differences, wrapping at the end of the test period. Each reported 95% approximate interval uses 2,000 draws and RNG seed 42, with block lengths 7 and 14 days reported separately. This respects short-run dependence approximately but is not a formal hypothesis test: seasonality, drift, boundary wrapping and the short test sample undermine stationary sampling assumptions. No test-set optimization, model changes or calibrated coverage claims arise from this diagnostic.
+
 ## Known limitations
 
 The small daily sample includes 2011–12 and one metropolitan area. Seasonality and demand growth may not hold in later years; prior observations can mask abrupt changes. Rentals can be constrained by supply. There is no real-time weather, holiday exceptions, major-event signal, station data, inventory or independent external test. The demo's local static forecasts are historical; novel user-data forecasting requires adapting and retraining the Python pipeline.

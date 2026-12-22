@@ -19,6 +19,12 @@ This is an experiment on **actual public data**: 731 daily observations in 2011�
 
 The trained model's MAE is **1.80% lower** than yesterday's demand, the strongest baseline on the test set. That improvement is modest, and it is not a claim of statistical significance. RMSE improves by 7.10%, but severe outliers remain. The empirical envelope from the 90th percentile of absolute validation residuals is ±1,586.41 rentals (lower bound clipped at zero), with 88.04% test coverage; it is **not a guaranteed prediction interval**.
 
+### Paired error audit
+
+A separate post-hoc diagnostic compares paired absolute errors, so no model parameters are modified based on the test set. Against yesterday, the mean advantage was only **15.15 rides/day**; approximate 95% circular moving-block bootstrap intervals were **−119.39 to +115.83** (7-day blocks) and **−116.35 to +110.66** (14-day blocks). Both include zero. December's model MAE was worse by 241.57 rides/day, and the model won on only 48.37% of individual days overall despite a lower average error. These are descriptive sensitivity checks, not significance tests; nonstationarity and the short holdout are important limitations.
+
+The interactive audit compares each baseline by month and exposes envelope coverage. Reproduce it from the frozen artifact using `python src/audit.py` (stdlib only), without retraining.
+
 ## App
 
 - Six monthly date ranges plus full holdout
@@ -26,6 +32,7 @@ The trained model's MAE is **1.80% lower** than yesterday's demand, the stronges
 - Keyboard-friendly day slider and click-to-inspect chart
 - Local CSV export of the displayed forecast window
 - Benchmark and chronological-split panels
+- Paired monthly loss audit and approximate block-bootstrap uncertainty
 - Full data attribution, validation candidates and model limits
 
 Everything in the demo is served as static HTML, CSS, JS and precomputed JSON; no network calls for inference or third-party services.
@@ -41,6 +48,7 @@ source .venv/bin/activate
 # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
 python src/experiment.py
+python src/audit.py
 python -m unittest discover -s tests
 python -m http.server 8000 --bind 127.0.0.1
 ```
@@ -76,6 +84,7 @@ flowchart LR
 
 - `data/day.csv` — exact daily source data; source digest included in JSON
 - `src/experiment.py` — feature generation, chronological split, estimator selection, fitting and metrics
+- `src/audit.py` and `data/audit.json` - paired error analysis and reproducible derived artifact
 - `data/results.json` — generated test predictions, all validation scores, baseline metrics, next historical-day forecast
 - `index.html`, `app.js`, `styles.css` — deploy-ready static UI
 - `tests/` — future-data invariance, chronological split, metric and artifact reproduction tests; browser interaction tests

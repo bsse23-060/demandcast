@@ -1,0 +1,272 @@
+{
+  "definition": "Positive delta MAE means lower model error than baseline.",
+  "comparisons": {
+    "yesterday": {
+      "overall": {
+        "days": 184,
+        "model_mae": 824.93,
+        "baseline_mae": 840.08,
+        "delta_mae": 15.15,
+        "bias": 53.33,
+        "coverage": 0.8804,
+        "win_rate": 0.4837
+      },
+      "monthly": [
+        {
+          "month": "2012-07",
+          "days": 31,
+          "model_mae": 609.11,
+          "baseline_mae": 691.0,
+          "delta_mae": 81.89,
+          "bias": 41.45,
+          "coverage": 0.9677,
+          "win_rate": 0.5161
+        },
+        {
+          "month": "2012-08",
+          "days": 31,
+          "model_mae": 595.5,
+          "baseline_mae": 688.77,
+          "delta_mae": 93.27,
+          "bias": -150.63,
+          "coverage": 0.9677,
+          "win_rate": 0.4839
+        },
+        {
+          "month": "2012-09",
+          "days": 30,
+          "model_mae": 835.87,
+          "baseline_mae": 808.03,
+          "delta_mae": -27.84,
+          "bias": -476.84,
+          "coverage": 0.8667,
+          "win_rate": 0.4333
+        },
+        {
+          "month": "2012-10",
+          "days": 31,
+          "model_mae": 1161.66,
+          "baseline_mae": 1282.74,
+          "delta_mae": 121.08,
+          "bias": 2.66,
+          "coverage": 0.7742,
+          "win_rate": 0.4516
+        },
+        {
+          "month": "2012-11",
+          "days": 30,
+          "model_mae": 694.93,
+          "baseline_mae": 759.2,
+          "delta_mae": 64.27,
+          "bias": 249.15,
+          "coverage": 0.9333,
+          "win_rate": 0.5333
+        },
+        {
+          "month": "2012-12",
+          "days": 31,
+          "model_mae": 1048.64,
+          "baseline_mae": 807.06,
+          "delta_mae": -241.57,
+          "bias": 643.43,
+          "coverage": 0.7742,
+          "win_rate": 0.4839
+        }
+      ],
+      "intervals": [
+        {
+          "block_days": 7,
+          "draws": 2000,
+          "seed": 42,
+          "lower": -119.39,
+          "upper": 115.83
+        },
+        {
+          "block_days": 14,
+          "draws": 2000,
+          "seed": 42,
+          "lower": -116.35,
+          "upper": 110.66
+        }
+      ]
+    },
+    "lastweek": {
+      "overall": {
+        "days": 184,
+        "model_mae": 824.93,
+        "baseline_mae": 1129.79,
+        "delta_mae": 304.86,
+        "bias": 53.33,
+        "coverage": 0.8804,
+        "win_rate": 0.587
+      },
+      "monthly": [
+        {
+          "month": "2012-07",
+          "days": 31,
+          "model_mae": 609.11,
+          "baseline_mae": 955.71,
+          "delta_mae": 346.59,
+          "bias": 41.45,
+          "coverage": 0.9677,
+          "win_rate": 0.6129
+        },
+        {
+          "month": "2012-08",
+          "days": 31,
+          "model_mae": 595.5,
+          "baseline_mae": 533.55,
+          "delta_mae": -61.95,
+          "bias": -150.63,
+          "coverage": 0.9677,
+          "win_rate": 0.4194
+        },
+        {
+          "month": "2012-09",
+          "days": 30,
+          "model_mae": 835.87,
+          "baseline_mae": 920.53,
+          "delta_mae": 84.66,
+          "bias": -476.84,
+          "coverage": 0.8667,
+          "win_rate": 0.5
+        },
+        {
+          "month": "2012-10",
+          "days": 31,
+          "model_mae": 1161.66,
+          "baseline_mae": 1400.29,
+          "delta_mae": 238.63,
+          "bias": 2.66,
+          "coverage": 0.7742,
+          "win_rate": 0.4839
+        },
+        {
+          "month": "2012-11",
+          "days": 30,
+          "model_mae": 694.93,
+          "baseline_mae": 1571.53,
+          "delta_mae": 876.61,
+          "bias": 249.15,
+          "coverage": 0.9333,
+          "win_rate": 0.8333
+        },
+        {
+          "month": "2012-12",
+          "days": 31,
+          "model_mae": 1048.64,
+          "baseline_mae": 1404.61,
+          "delta_mae": 355.98,
+          "bias": 643.43,
+          "coverage": 0.7742,
+          "win_rate": 0.6774
+        }
+      ],
+      "intervals": [
+        {
+          "block_days": 7,
+          "draws": 2000,
+          "seed": 42,
+          "lower": 128.7,
+          "upper": 505.29
+        },
+        {
+          "block_days": 14,
+          "draws": 2000,
+          "seed": 42,
+          "lower": 124.13,
+          "upper": 509.95
+        }
+      ]
+    },
+    "average": {
+      "overall": {
+        "days": 184,
+        "model_mae": 824.93,
+        "baseline_mae": 871.56,
+        "delta_mae": 46.63,
+        "bias": 53.33,
+        "coverage": 0.8804,
+        "win_rate": 0.5217
+      },
+      "monthly": [
+        {
+          "month": "2012-07",
+          "days": 31,
+          "model_mae": 609.11,
+          "baseline_mae": 724.4,
+          "delta_mae": 115.29,
+          "bias": 41.45,
+          "coverage": 0.9677,
+          "win_rate": 0.4839
+        },
+        {
+          "month": "2012-08",
+          "days": 31,
+          "model_mae": 595.5,
+          "baseline_mae": 606.13,
+          "delta_mae": 10.63,
+          "bias": -150.63,
+          "coverage": 0.9677,
+          "win_rate": 0.5161
+        },
+        {
+          "month": "2012-09",
+          "days": 30,
+          "model_mae": 835.87,
+          "baseline_mae": 771.71,
+          "delta_mae": -64.16,
+          "bias": -476.84,
+          "coverage": 0.8667,
+          "win_rate": 0.3333
+        },
+        {
+          "month": "2012-10",
+          "days": 31,
+          "model_mae": 1161.66,
+          "baseline_mae": 1197.35,
+          "delta_mae": 35.69,
+          "bias": 2.66,
+          "coverage": 0.7742,
+          "win_rate": 0.5161
+        },
+        {
+          "month": "2012-11",
+          "days": 30,
+          "model_mae": 694.93,
+          "baseline_mae": 980.79,
+          "delta_mae": 285.87,
+          "bias": 249.15,
+          "coverage": 0.9333,
+          "win_rate": 0.8
+        },
+        {
+          "month": "2012-12",
+          "days": 31,
+          "model_mae": 1048.64,
+          "baseline_mae": 949.27,
+          "delta_mae": -99.37,
+          "bias": 643.43,
+          "coverage": 0.7742,
+          "win_rate": 0.4839
+        }
+      ],
+      "intervals": [
+        {
+          "block_days": 7,
+          "draws": 2000,
+          "seed": 42,
+          "lower": -47.6,
+          "upper": 134.62
+        },
+        {
+          "block_days": 14,
+          "draws": 2000,
+          "seed": 42,
+          "lower": -39.77,
+          "upper": 133.0
+        }
+      ]
+    }
+  }
+}

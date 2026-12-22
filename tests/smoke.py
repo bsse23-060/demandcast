@@ -34,6 +34,13 @@ try:
         assert info.value.suggested_filename=="demandcast-2012-10.csv"
         lines=Path(info.value.path()).read_text().splitlines()
         assert len(lines)==32 and lines[1].startswith('2012-10-01,')
+        page.locator(".period-diagnostic summary").click()
+        assert page.locator("#worst-days tr").count()==5
+        worst=page.locator("#worst-days button").first.text_content()
+        page.locator("#worst-days button").first.click()
+        assert page.locator("#date").text_content()==worst
+        assert "31 days" in page.locator("#diagnostic-summary").inner_text()
+        page.locator(".period-diagnostic summary").click()
         page.select_option("#month","all")
         page.screenshot(path=str(ROOT/"docs/dashboard.png"),full_page=True)
         mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)

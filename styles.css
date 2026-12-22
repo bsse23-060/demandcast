@@ -8,3 +8,5 @@
 .gain{color:var(--blue);font-weight:700}.loss{color:#a53e26;font-weight:700}
 .interval-box{border-block:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:720px){.auditgrid{grid-template-columns:minmax(0,1fr);gap:15px}.auditgrid aside{border-left:0;border-top:1px solid var(--line);padding:12px 0}.audit-table table{font-size:11px}nav{gap:9px}.brand{font-size:16px}}
+
+.period-diagnostic{margin:1.2rem 0;padding:1rem;border:1px solid #bdb5a6}.period-diagnostic summary{cursor:pointer;font-weight:600}.period-diagnostic .audit-table{overflow:auto}

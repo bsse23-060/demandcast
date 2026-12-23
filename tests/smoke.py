@@ -12,6 +12,13 @@ try:
         browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None,args=["--no-sandbox"])
         page=browser.new_page(viewport={"width":1440,"height":1100},accept_downloads=True)
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+        stalled=browser.new_page()
+        stalled.route("**/data/results.json",lambda route: route.abort())
+        stalled.goto(f"http://127.0.0.1:{server.server_port}/")
+        stalled.wait_for_function("document.querySelector('#chartnote').textContent.includes('Could not load')")
+        assert stalled.locator("#month").is_disabled() and stalled.locator("#download").is_disabled()
+        stalled.locator("#chart").click()
+        stalled.close()
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.wait_for_function("document.getElementById('headline').textContent === '825'")
         assert page.locator("#scores tr").count()==4

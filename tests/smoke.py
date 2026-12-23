@@ -9,7 +9,7 @@ server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,dire
 Thread(target=server.serve_forever,daemon=True).start()
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+        browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None,channel=os.environ.get("PLAYWRIGHT_CHANNEL"),args=["--no-sandbox"])
         page=browser.new_page(viewport={"width":1440,"height":1100},accept_downloads=True)
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         stalled=browser.new_page()
@@ -34,6 +34,13 @@ try:
         assert page.locator("#day").get_attribute("max")=="30"
         page.locator("#day").evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input'))}")
         assert page.locator("#date").text_content()=="2012-10-01"
+        # A wide viewport letterboxes the SVG. Pointer selection must use actual SVG coordinates.
+        page.locator("#chart").evaluate("(svg)=>{svg.style.width='900px';svg.style.maxWidth='100%';svg.style.height='120px'}")
+        page.locator("#chart").scroll_into_view_if_needed()
+        target = page.locator("#chart").evaluate("(svg)=>{const p=new DOMPoint(880,200).matrixTransform(svg.getScreenCTM());return {x:p.x,y:p.y}}")
+        page.mouse.click(target["x"],target["y"])
+        assert page.locator("#date").text_content()=="2012-10-31"
+        page.locator("#chart").evaluate("svg=>svg.removeAttribute('style')")
         page.uncheck("#showband")
         assert page.locator("#chart polygon").count()==0
         page.check("#showband")
@@ -49,7 +56,7 @@ try:
         assert "31 days" in page.locator("#diagnostic-summary").inner_text()
         page.locator(".period-diagnostic summary").click()
         page.select_option("#month","all")
-        page.screenshot(path=str(ROOT/"docs/dashboard.png"),full_page=True)
+        if os.getenv("UPDATE_SCREENSHOTS"):page.screenshot(path=str(ROOT/"docs/dashboard.png"),full_page=True)
         mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile.goto(f"http://127.0.0.1:{server.server_port}/")
         mobile.wait_for_function("document.getElementById('headline').textContent === '825'")
@@ -58,7 +65,7 @@ try:
         mobile.select_option("#audit-baseline","average")
         assert mobile.locator("#audit-delta").text_content()=="+46.63"
         mobile.select_option("#audit-baseline","yesterday")
-        mobile.screenshot(path=str(ROOT/"docs/mobile.png"),full_page=True)
+        if os.getenv("UPDATE_SCREENSHOTS"):mobile.screenshot(path=str(ROOT/"docs/mobile.png"),full_page=True)
         assert not errors,errors
         browser.close()
 finally:server.shutdown()

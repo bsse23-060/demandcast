@@ -1,4 +1,4 @@
-import {periodDiagnostic} from './diagnostic.mjs';
+import {periodDiagnostic,historyForecast} from './diagnostic.mjs';
 const $=x=>document.getElementById(x),fmt=x=>Math.round(x).toLocaleString('en-US'),svg=$('chart'),ns='http://www.w3.org/2000/svg';
 let data,auditData,rows,index,chartScale;const make=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el};
 const td=(row,values,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;for(let v of values){const cell=document.createElement('td');cell.textContent=v;tr.append(cell)}row.append(tr)};
@@ -55,3 +55,27 @@ function renderPeriodDiagnostics(){
   return tr;
  }));
 }
+
+function customForecast(){
+ $('custom-rows').replaceChildren();$('custom-heading').textContent='';
+ try{
+  const f=historyForecast($('custom-history').value);
+  $('custom-heading').textContent='Next day: '+f.date+' · '+f.observations+' observations · '+f.n+' rolling historical errors';
+  for(const r of f.rules)td($('custom-rows'),[r.name,r.prediction.toFixed(2),r.mae.toFixed(2)]);
+  $('custom-status').textContent='Computed locally. Backtest errors are descriptive, not a forecast guarantee.';
+ }catch(e){$('custom-status').textContent=e.message;}
+}
+let sampleRevision=0;
+$('custom-history').addEventListener('input',()=>{sampleRevision++;$('custom-rows').replaceChildren();$('custom-heading').textContent='';$('custom-status').textContent='History changed. Recalculate.';});
+$('custom-run').addEventListener('click',()=>{sampleRevision++;customForecast();});
+$('custom-sample').addEventListener('click',async()=>{
+ const token=++sampleRevision;
+ try{
+  const res=await fetch('./data/day.csv');if(!res.ok)throw Error('Example history is unavailable.');
+  const [header,...lines]=(await res.text()).trim().split(/\r?\n/),cols=header.split(',').map(s=>s.replaceAll('"','')),d=cols.indexOf('dteday'),c=cols.indexOf('cnt');
+  if(d<0||c<0)throw Error('Example history is unavailable.');
+  if(token!==sampleRevision)return;
+  $('custom-history').value='date,count\n'+lines.slice(0,60).map(line=>{const cells=line.split(',').map(s=>s.replaceAll('"',''));return cells[d]+','+cells[c]}).join('\n');
+  customForecast();
+ }catch(e){if(token===sampleRevision)$('custom-status').textContent=e.message;}
+});

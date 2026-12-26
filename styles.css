@@ -10,3 +10,5 @@
 @media(max-width:720px){.auditgrid{grid-template-columns:minmax(0,1fr);gap:15px}.auditgrid aside{border-left:0;border-top:1px solid var(--line);padding:12px 0}.audit-table table{font-size:11px}nav{gap:9px}.brand{font-size:16px}}
 
 .period-diagnostic{margin:1.2rem 0;padding:1rem;border:1px solid #bdb5a6}.period-diagnostic summary{cursor:pointer;font-weight:600}.period-diagnostic .audit-table{overflow:auto}
+
+.custom-input{display:grid;gap:8px;max-width:720px;margin:12px 0}.custom-input textarea{width:100%;min-width:0;font:inherit;resize:vertical;padding:10px;border:1px solid #777;background:#fff;color:#222}.custom-actions{display:flex;gap:8px;flex-wrap:wrap}.custom-actions button{padding:10px;border:1px solid currentColor;background:#faf7ee;color:#1b4d94;cursor:pointer}#custom-status,#custom-heading{overflow-wrap:anywhere}.table-wrap{overflow:auto}

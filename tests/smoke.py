@@ -23,6 +23,15 @@ try:
         page.wait_for_function("document.getElementById('headline').textContent === '825'")
         assert page.locator("#scores tr").count()==4
         page.wait_for_function("document.querySelectorAll('#audit-months tr').length===6")
+        page.locator("#custom-sample").click()
+        page.wait_for_function("document.querySelectorAll('#custom-rows tr').length===3")
+        assert "60 observations" in page.locator("#custom-heading").text_content()
+        assert "2011-03-02" in page.locator("#custom-heading").text_content()
+        page.locator("#custom-history").fill("date,count\n2024-01-01,5")
+        page.locator("#custom-run").click()
+        assert page.locator("#custom-rows tr").count()==0
+        assert "8–10,000" in page.locator("#custom-status").text_content()
+
         assert page.locator("#audit-delta").text_content()=="+15.15"
         assert "spans zero" in page.locator("#audit-note").text_content()
         page.select_option("#audit-baseline","lastweek")

@@ -23,12 +23,20 @@ try:
         page.wait_for_function("document.getElementById('headline').textContent === '825'")
         assert page.locator("#scores tr").count()==4
         page.wait_for_function("document.querySelectorAll('#audit-months tr').length===6")
+        assert page.locator("#custom-export").is_disabled()
         page.locator("#custom-sample").click()
         page.wait_for_function("document.querySelectorAll('#custom-rows tr').length===3")
         assert "60 observations" in page.locator("#custom-heading").text_content()
         assert "2011-03-02" in page.locator("#custom-heading").text_content()
+        with page.expect_download() as custom_info:page.locator("#custom-export").click()
+        assert custom_info.value.suggested_filename=="demandcast-history-2011-03-02.csv"
+        custom_lines=Path(custom_info.value.path()).read_text().splitlines()
+        assert len(custom_lines)==55 and custom_lines[1].startswith("2011-01-08,backtest,")
+        assert custom_lines[-1].startswith("2011-03-02,forecast,,1851,1917,")
         page.locator("#custom-history").fill("date,count\n2024-01-01,5")
+        assert page.locator("#custom-export").is_disabled()
         page.locator("#custom-run").click()
+        assert page.locator("#custom-export").is_disabled()
         assert page.locator("#custom-rows tr").count()==0
         assert "8–10,000" in page.locator("#custom-status").text_content()
 

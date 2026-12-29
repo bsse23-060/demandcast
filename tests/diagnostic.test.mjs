@@ -50,3 +50,18 @@ test('custom history accepts zero counts and maximum-size valid history, rejects
  assert.throws(()=>historyForecast(csv(8,1000000001)),/Invalid/);
  assert.throws(()=>historyForecast(['date,count',...Array.from({length:8},(_,i)=>row(7-i,i))].join('\n')),/contiguous/);
 });
+
+test('custom CSV separates observed backtests from the unknown next day',async()=>{
+ const {historyForecast,historyCSV}=await import('../diagnostic.mjs');
+ const csv='date,count\r\n'+Array.from({length:8},(_,i)=>'2024-02-'+String(i+21).padStart(2,'0')+','+(i+1)).join('\r\n');
+ const result=historyForecast(csv);
+ assert.equal(historyCSV(result),'date,kind,actual,yesterday,same_weekday_last_week,seven_day_mean\r\n2024-02-28,backtest,8,7,1,4\r\n2024-02-29,forecast,,8,2,5\r\n');
+ const upper='date,count\n'+Array.from({length:8},(_,i)=>'9999-12-'+(24+i)+',1').join('\n');
+ assert.throws(()=>historyForecast(upper),/four-digit/);
+ const [header,...rows]=fs.readFileSync(new URL('../data/day.csv',import.meta.url),'utf8').trim().split(/\r?\n/);
+ const cols=header.replaceAll('"','').split(','),d=cols.indexOf('dteday'),c=cols.indexOf('cnt');
+ const full=historyForecast(['date,count',...rows.map(line=>{const cells=line.replaceAll('"','').split(',');return cells[d]+','+cells[c]})].join('\n'));
+ const exported=historyCSV(full).trimEnd().split('\r\n');
+ assert.equal(exported.length,726);assert.match(exported[1],/^2011-01-08,backtest,/);
+ assert.match(exported.at(-1),/^2013-01-01,forecast,,2729,1013,1789\.857/);
+});

@@ -24,7 +24,20 @@ export function historyForecast(text){
  if(days.some((d,i)=>i&&d.time-days[i-1].time!==86400000))throw Error('Dates must be contiguous and oldest first.');
  const rules=['Yesterday','Same weekday last week','7-day mean'];
  const estimate=i=>[days[i-1].value,days[i-7].value,days.slice(i-7,i).reduce((a,b)=>a+b.value,0)/7];
- const errors=[0,0,0];for(let i=7;i<days.length;i++)estimate(i).forEach((p,k)=>errors[k]+=Math.abs(p-days[i].value));
+ const errors=[0,0,0],backtest=[];
+ for(let i=7;i<days.length;i++){
+  const predictions=estimate(i);predictions.forEach((p,k)=>errors[k]+=Math.abs(p-days[i].value));
+  backtest.push({date:days[i].date,actual:days[i].value,predictions});
+ }
  const next=estimate(days.length),n=days.length-7,date=new Date(days.at(-1).time+86400000).toISOString().slice(0,10);
- return {date,n,observations:days.length,rules:rules.map((name,i)=>({name,prediction:next[i],mae:errors[i]/n}))};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Next day falls outside the four-digit year range.');
+ return {date,n,observations:days.length,backtest,rules:rules.map((name,i)=>({name,prediction:next[i],mae:errors[i]/n}))};
+}
+
+// Export rolling forecasts and the next unknown observation, never raw user strings.
+export function historyCSV(result){
+ const header='date,kind,actual,yesterday,same_weekday_last_week,seven_day_mean';
+ const rows=result.backtest.map(r=>[r.date,'backtest',r.actual,...r.predictions].join(','));
+ rows.push([result.date,'forecast','',...result.rules.map(r=>r.prediction)].join(','));
+ return [header,...rows].join('\r\n')+'\r\n';
 }

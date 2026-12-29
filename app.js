@@ -1,4 +1,4 @@
-import {periodDiagnostic,historyForecast} from './diagnostic.mjs';
+import {periodDiagnostic,historyForecast,historyCSV} from './diagnostic.mjs';
 const $=x=>document.getElementById(x),fmt=x=>Math.round(x).toLocaleString('en-US'),svg=$('chart'),ns='http://www.w3.org/2000/svg';
 let data,auditData,rows,index,chartScale;const make=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el};
 const td=(row,values,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;for(let v of values){const cell=document.createElement('td');cell.textContent=v;tr.append(cell)}row.append(tr)};
@@ -56,20 +56,29 @@ function renderPeriodDiagnostics(){
  }));
 }
 
+let customResult=null;
+function clearCustom(){customResult=null;$('custom-export').disabled=true;$('custom-rows').replaceChildren();$('custom-heading').textContent='';}
 function customForecast(){
- $('custom-rows').replaceChildren();$('custom-heading').textContent='';
+ clearCustom();
  try{
   const f=historyForecast($('custom-history').value);
   $('custom-heading').textContent='Next day: '+f.date+' · '+f.observations+' observations · '+f.n+' rolling historical errors';
   for(const r of f.rules)td($('custom-rows'),[r.name,r.prediction.toFixed(2),r.mae.toFixed(2)]);
+  customResult=f;$('custom-export').disabled=false;
   $('custom-status').textContent='Computed locally. Backtest errors are descriptive, not a forecast guarantee.';
  }catch(e){$('custom-status').textContent=e.message;}
 }
+$('custom-export').addEventListener('click',()=>{
+ if(!customResult)return;
+ const url=URL.createObjectURL(new Blob([historyCSV(customResult)],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='demandcast-history-'+customResult.date+'.csv';
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 let sampleRevision=0;
-$('custom-history').addEventListener('input',()=>{sampleRevision++;$('custom-rows').replaceChildren();$('custom-heading').textContent='';$('custom-status').textContent='History changed. Recalculate.';});
+$('custom-history').addEventListener('input',()=>{sampleRevision++;clearCustom();$('custom-status').textContent='History changed. Recalculate.';});
 $('custom-run').addEventListener('click',()=>{sampleRevision++;customForecast();});
 $('custom-sample').addEventListener('click',async()=>{
- const token=++sampleRevision;
+ const token=++sampleRevision;clearCustom();$('custom-status').textContent='Loading sample history…';
  try{
   const res=await fetch('./data/day.csv');if(!res.ok)throw Error('Example history is unavailable.');
   const [header,...lines]=(await res.text()).trim().split(/\r?\n/),cols=header.split(',').map(s=>s.replaceAll('"','')),d=cols.indexOf('dteday'),c=cols.indexOf('cnt');

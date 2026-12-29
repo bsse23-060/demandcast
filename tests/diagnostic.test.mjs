@@ -18,3 +18,35 @@ test('custom history forecasts transparent baselines and rejects broken series',
  assert.throws(()=>historyForecast(csv.replace(',3',',-3')),/Invalid/);
  assert.throws(()=>historyForecast(csv.replace('2024-02-21','2024-02-30')),/Invalid/);
 });
+
+// Independent Python csv + statistics oracle, calculated from the bundled UCI
+// day.csv (all 731 dates, not the trained-model holdout or 60-day UI example).
+test('custom history matches full real Bikeshare series oracle',async()=>{
+ const {historyForecast}=await import('../diagnostic.mjs');
+ const [header,...rows]=fs.readFileSync(new URL('../data/day.csv',import.meta.url),'utf8').trim().split(/\r?\n/);
+ const cols=header.replaceAll('"','').split(','),d=cols.indexOf('dteday'),c=cols.indexOf('cnt');
+ assert.ok(d>=0&&c>=0);
+ const csv=['date,count',...rows.map(line=>{const fields=line.replaceAll('"','').split(',');return fields[d]+','+fields[c]})].join('\n');
+ const result=historyForecast(csv);
+ assert.equal(result.observations,731);assert.equal(result.n,724);
+ assert.equal(result.date,'2013-01-01');
+ const expected=[[2729,734.4267955801105],[1013,933.5220994475138],[1789.857142857143,718.3490528808209]];
+ for(const [i,rule] of result.rules.entries()){
+  assert.ok(Math.abs(rule.prediction-expected[i][0])<1e-9,rule.name+' forecast');
+  assert.ok(Math.abs(rule.mae-expected[i][1])<1e-9,rule.name+' MAE');
+ }
+});
+
+test('custom history accepts zero counts and maximum-size valid history, rejects overflow and reversed dates',async()=>{
+ const {historyForecast}=await import('../diagnostic.mjs');
+ const row=(i,count)=>new Date(Date.UTC(1990,0,1+i)).toISOString().slice(0,10)+','+count;
+ const csv=(n,count)=>['date,count',...Array.from({length:n},(_,i)=>row(i,count))].join('\r\n');
+ const zero=historyForecast(csv(8,0));
+ assert.deepEqual(zero.rules.map(r=>[r.prediction,r.mae]),[[0,0],[0,0],[0,0]]);
+ const max=historyForecast(csv(10000,1000000000));
+ assert.equal(max.n,9993);assert.equal(max.date,row(10000,0).split(',')[0]);
+ assert.deepEqual(max.rules.map(r=>[r.prediction,r.mae]),Array(3).fill([1000000000,0]));
+ assert.throws(()=>historyForecast(csv(10001,0)),/8–10,000/);
+ assert.throws(()=>historyForecast(csv(8,1000000001)),/Invalid/);
+ assert.throws(()=>historyForecast(['date,count',...Array.from({length:8},(_,i)=>row(7-i,i))].join('\n')),/contiguous/);
+});

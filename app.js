@@ -39,10 +39,6 @@ function renderAudit(){
  $('audit-note').textContent=crosses?'At least one interval spans zero: the apparent advantage is uncertain.':'Neither interval spans zero, but this does not establish generalization or statistical significance.';
 }
 $('audit-baseline').addEventListener('change',()=>{if(auditData)renderAudit()});
-try{const r=await fetch('./data/results.json');if(!r.ok)throw Error('Results not available');data=await r.json();start();for(const id of ["month","day","showband","showbaseline","download"])$(id).disabled=false}catch(e){$('chartnote').textContent='Could not load forecast data. Run a local HTTP server in the project directory. '+e.message;}
-
-try{const r=await fetch('./data/audit.json');if(!r.ok)throw Error('Missing audit');auditData=await r.json();if(!rows?.length)throw Error("Forecast unavailable");renderAudit();$("audit-baseline").disabled=false}catch(e){$('audit-note').textContent='Audit unavailable. Generate with python src/audit.py.';$('audit-baseline').disabled=true;}
-
 function renderPeriodDiagnostics(){
  const d=periodDiagnostic(rows);
  $('diagnostic-summary').textContent=d.n+' days; average signed error '+signed(d.bias)+' rides/day; '+d.over+' overestimates, '+d.under+' underestimates, '+(d.n-d.over-d.under)+' exact; '+d.below+' below and '+d.above+' above the empirical envelope.';
@@ -88,3 +84,30 @@ $('custom-sample').addEventListener('click',async()=>{
   customForecast();
  }catch(e){if(token===sampleRevision)$('custom-status').textContent=e.message;}
 });
+
+// The historical dashboard uses fetched artifacts. Wire the local controls
+// first, so a slow or stalled artifact cannot block forecasting pasted data.
+$('custom-run').disabled=false;
+$('custom-sample').disabled=false;
+async function loadReferenceDashboard(){
+ try{
+  const response=await fetch('./data/results.json');
+  if(!response.ok)throw Error('Results not available');
+  data=await response.json();
+  start();
+  for(const id of ['month','day','showband','showbaseline','download'])$(id).disabled=false;
+ }catch(error){
+  $('chartnote').textContent='Could not load forecast data. Run a local HTTP server in the project directory. '+error.message;
+  $('audit-note').textContent='Audit unavailable because the historical forecast could not be loaded.';
+  return;
+ }
+ try{
+  const response=await fetch('./data/audit.json');
+  if(!response.ok)throw Error('Missing audit');
+  auditData=await response.json();renderAudit();$('audit-baseline').disabled=false;
+ }catch{
+  $('audit-note').textContent='Audit unavailable. Generate with python src/audit.py.';
+  $('audit-baseline').disabled=true;
+ }
+}
+void loadReferenceDashboard();

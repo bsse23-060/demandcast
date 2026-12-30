@@ -7,9 +7,49 @@ import os
 ROOT=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=ROOT))
 Thread(target=server.serve_forever,daemon=True).start()
+
+def check_local_history_while_waiting(browser, base, artifact, sample=False):
+    """Hold a real HTTP response open; offline forecasting must not wait for it."""
+    page = browser.new_page(accept_downloads=True)
+    held = []
+    try:
+        page.route("**/data/" + artifact, lambda route: held.append(route))
+        with page.expect_request(lambda request: request.url.endswith("/data/" + artifact)):
+            page.goto(base, wait_until="domcontentloaded")
+        if sample:
+            page.locator("#custom-sample").click()
+            page.wait_for_function("document.querySelector('#custom-heading').textContent.includes('60 observations')")
+            expected = ("2011-03-02", "1851,1917,", 55)
+        else:
+            page.locator("#custom-history").fill(
+                "date,count\n" + "\n".join(f"2024-02-{21+i},{i+1}" for i in range(8)))
+            page.locator("#custom-run").click()
+            expected = ("2024-02-29", "8,2,5", 3)
+        date, forecast, lines = expected
+        assert date in page.locator("#custom-heading").text_content(), (
+            f"Local forecast inactive while {artifact} response is pending")
+        assert len(held) == 1
+        assert page.locator("#audit-baseline").is_disabled()
+        with page.expect_download() as download:
+            page.locator("#custom-export").click()
+        data = Path(download.value.path()).read_text().splitlines()
+        assert len(data) == lines
+        assert data[-1].startswith(f"{date},forecast,,{forecast}")
+        # Let reference initialization finish after the calculation. Neither
+        # the selected input nor its valid export should be reset on arrival.
+        held[0].continue_()
+        page.wait_for_function("document.querySelectorAll('#audit-months tr').length === 6")
+        assert date in page.locator("#custom-heading").text_content()
+        assert page.locator("#custom-export").is_enabled()
+    finally:
+        page.close()
+
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None,channel=os.environ.get("PLAYWRIGHT_CHANNEL"),args=["--no-sandbox"])
+        base = f"http://127.0.0.1:{server.server_port}/"
+        check_local_history_while_waiting(browser, base, "results.json")
+        check_local_history_while_waiting(browser, base, "audit.json", sample=True)
         page=browser.new_page(viewport={"width":1440,"height":1100},accept_downloads=True)
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         stalled=browser.new_page()

@@ -31,7 +31,7 @@ The interactive audit compares each baseline by month and exposes envelope cover
 - Interactive plot of actuals, predictions, optional baseline and residual envelope
 - Keyboard-friendly day slider and click-to-inspect chart
 - Local CSV export of the displayed forecast window
-- **Your history:** paste an oldest-first, contiguous daily `date,count` CSV (8–10,000 nonnegative integer counts), or load 60 original public UCI Bikeshare days. Compare yesterday, the same weekday last week and seven-day mean one-day-ahead predictions against rolling historical MAE. Download a local CSV with every rolling backtest prediction, actual count, and the next unknown forecast date (blank actual). Changing the input invalidates the prior export. No UCI-trained model is applied to arbitrary data; no forecast guarantee or external upload.
+- **Your history:** paste an oldest-first, contiguous daily `date,count` CSV (8–10,000 nonnegative integer counts), or load 60 original public UCI Bikeshare days. Compare yesterday, the same weekday last week and seven-day mean one-day-ahead predictions against rolling historical MAE. Download a local CSV with every rolling backtest prediction, actual count, and the next unknown forecast date (blank actual). Changing the input invalidates the prior export. Once the page scripts load, pasted history can be calculated and exported even while the historical benchmark or audit is still loading. No UCI-trained model is applied to arbitrary data; no forecast guarantee or external upload.
 - Benchmark and chronological-split panels
 - Paired monthly loss audit and approximate block-bootstrap uncertainty
 - Full data attribution, validation candidates and model limits
